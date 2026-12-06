@@ -1,0 +1,197 @@
+Session S1: Garbage-input tour (fromJson)
+Date: December 6, 2026
+
+jshell --class-path target/classes
+|  Welcome to JShell -- Version 25.0.5.0.2
+|  For an introduction type: /help intro
+
+jshell> import com.google.gson.*;
+
+jshell> import java.util.*;
+
+jshell> var gson = new Gson();
+gson ==> {serializeNulls:false,factories:[Factory[typeHier ... 4bce],instanceCreators:{}}
+
+jshell> gson.fromJson("[1,2", List.class)
+|  Exception com.google.gson.JsonSyntaxException: java.io.EOFException: End of input at line 1 column 5 path $[2]
+|        at Gson.fromJson (Gson.java:1124)
+|        at Gson.fromJson (Gson.java:1004)
+|        at Gson.fromJson (Gson.java:914)
+|        at Gson.fromJson (Gson.java:851)
+|        at (#4:1)
+|  Caused by: java.io.EOFException: End of input at line 1 column 5 path $[2]
+|        at JsonReader.nextNonWhitespace (JsonReader.java:1722)
+|        at JsonReader.doPeek (JsonReader.java:600)
+|        at JsonReader.hasNext (JsonReader.java:545)
+|        at CollectionTypeAdapterFactory$Adapter.read (CollectionTypeAdapterFactory.java:83)
+|        at CollectionTypeAdapterFactory$Adapter.read (CollectionTypeAdapterFactory.java:64)
+|        at Gson.fromJson (Gson.java:1103)
+|        ...
+
+jshell> gson.fromJson("{\"name\":\"Ann\",\"age\":30} garbage", Person.class)
+|  Error:
+|  cannot find symbol
+|    symbol:   class Person
+|  gson.fromJson("{\"name\":\"Ann\",\"age\":30} garbage", Person.class)
+|                                                         ^----^
+
+jshell> gson.fromJson("{\"name\":\"Ann\",\"age\":30} garbage", Map.class)
+|  Exception com.google.gson.JsonSyntaxException: com.google.gson.stream.MalformedJsonException: Use JsonReader.setStrictness(Strictness.LENIENT) to accept malformed JSON at line 1 column 26 path $
+See https://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json
+|        at Gson.assertFullConsumption (Gson.java:1225)
+|        at Gson.fromJson (Gson.java:1005)
+|        at Gson.fromJson (Gson.java:914)
+|        at Gson.fromJson (Gson.java:851)
+|        at (#5:1)
+|  Caused by: com.google.gson.stream.MalformedJsonException: Use JsonReader.setStrictness(Strictness.LENIENT) to accept malformed JSON at line 1 column 26 path $
+See https://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json
+|        at JsonReader.syntaxError (JsonReader.java:1945)
+|        at JsonReader.checkLenient (JsonReader.java:1730)
+|        at JsonReader.doPeek (JsonReader.java:692)
+|        at JsonReader.peek (JsonReader.java:554)
+|        at Gson.assertFullConsumption (Gson.java:1221)
+|        ...
+
+jshell> gson.fromJson("{\"a\":1} {\"b\":2}", Map.class)
+|  Exception com.google.gson.JsonSyntaxException: com.google.gson.stream.MalformedJsonException: Use JsonReader.setStrictness(Strictness.LENIENT) to accept malformed JSON at line 1 column 10 path $
+See https://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json
+|        at Gson.assertFullConsumption (Gson.java:1225)
+|        at Gson.fromJson (Gson.java:1005)
+|        at Gson.fromJson (Gson.java:914)
+|        at Gson.fromJson (Gson.java:851)
+|        at (#6:1)
+|  Caused by: com.google.gson.stream.MalformedJsonException: Use JsonReader.setStrictness(Strictness.LENIENT) to accept malformed JSON at line 1 column 10 path $
+See https://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json
+|        at JsonReader.syntaxError (JsonReader.java:1945)
+|        at JsonReader.checkLenient (JsonReader.java:1730)
+|        at JsonReader.doPeek (JsonReader.java:692)
+|        at JsonReader.peek (JsonReader.java:554)
+|        at Gson.assertFullConsumption (Gson.java:1221)
+|        ...
+
+jshell> gson.fromJson("{\"a\":1}   ", Map.class)
+$7 ==> {a=1.0}
+
+jshell> new GsonBuilder().setStrictness(Strictness.LENIENT)
+.create().fromJson("{\"a\":1} garbage", Map.class)
+|  Exception com.google.gson.JsonSyntaxException: JSON document was not fully consumed.
+|        at Gson.assertFullConsumption (Gson.java:1222)
+|        at Gson.fromJson (Gson.java:1005)
+|        at Gson.fromJson (Gson.java:914)
+|        at Gson.fromJson (Gson.java:851)
+|        at (#8:1)
+
+jshell> var r = new com.google.gson.stream.JsonReader(new j
+ava.io.StringReader("{\"a\":1} garbage"));
+   ...> r.setStrictness(Strictness.LENIENT);
+   ...> new Gson().fromJson(r, Map.class)
+r ==> JsonReader at line 1 column 1 path $
+$11 ==> {a=1.0}
+
+jshell> gson.fromJson("{name:'Ann'}", Map.class)
+   ...> gson.fromJson("NaN", Double.class)
+   ...> gson.fromJson("[1,2]", Map.class)
+   ...> gson.fromJson("{\"a\":1,\"a\":2}", Map.class)
+   ...> gson.fromJson("1e999", Double.class)
+|  Error:
+|  ';' expected
+|  gson.fromJson("{name:'Ann'}", Map.class)
+|                                          ^
+|  Error:
+|  ';' expected
+|  gson.fromJson("NaN", Double.class)
+|                                    ^
+|  Error:
+|  ';' expected
+|  gson.fromJson("[1,2]", Map.class)
+|                                   ^
+|  Error:
+|  ';' expected
+|  gson.fromJson("{\"a\":1,\"a\":2}", Map.class)
+|                                               ^
+
+jshell> gson.fromJson("{name:'Ann'}", Map.class);
+   ...> gson.fromJson("NaN", Double.class);
+   ...> gson.fromJson("[1,2]", Map.class);
+   ...> gson.fromJson("{\"a\":1,\"a\":2}", Map.class);
+   ...> gson.fromJson("1e999", Double.class);
+$12 ==> {name=Ann}
+$13 ==> NaN
+|  Exception com.google.gson.JsonSyntaxException: java.lang.IllegalStateException: Expected BEGIN_ARRAY but was NUMBER at line 1 column 3 path $[0]
+See https://github.com/google/gson/blob/main/Troubleshooting.md#unexpected-json-structure
+|        at Gson.fromJson (Gson.java:1126)
+|        at Gson.fromJson (Gson.java:1004)
+|        at Gson.fromJson (Gson.java:914)
+|        at Gson.fromJson (Gson.java:851)
+|        at (#14:1)
+|  Caused by: java.lang.IllegalStateException: Expected BEGIN_ARRAY but was NUMBER at line 1 column 3 path $[0]
+See https://github.com/google/gson/blob/main/Troubleshooting.md#unexpected-json-structure
+|        at JsonReader.unexpectedTokenError (JsonReader.java:1959)
+|        at JsonReader.beginArray (JsonReader.java:477)
+|        at MapTypeAdapterFactory$Adapter.read (MapTypeAdapterFactory.java:188)
+|        at MapTypeAdapterFactory$Adapter.read (MapTypeAdapterFactory.java:161)
+|        at Gson.fromJson (Gson.java:1103)
+|        ...
+
+jshell> 
+   ...> gson.fromJson("{\"a\":1,\"a\":2}", Map.class);
+   ...> gson.fromJson("1e999", Double.class);
+|  Exception com.google.gson.JsonSyntaxException: Duplicate key 'a'; at path $.a
+|        at MapTypeAdapterFactory$Adapter.read (MapTypeAdapterFactory.java:206)
+|        at MapTypeAdapterFactory$Adapter.read (MapTypeAdapterFactory.java:161)
+|        at Gson.fromJson (Gson.java:1103)
+|        at Gson.fromJson (Gson.java:1004)
+|        at Gson.fromJson (Gson.java:914)
+|        at Gson.fromJson (Gson.java:851)
+|        at (#15:1)
+
+jshell> gson.fromJson("1e999", Double.class)
+$16 ==> Infinity
+
+jshell> var strict = new GsonBuilder().setStrictness(Strict
+ness.STRICT).create();
+   ...> strict.fromJson("1e999", Double.class)
+strict ==> {serializeNulls:false,factories:[Factory[typeHier ... 50f6],instanceCreators:{}}
+|  Exception com.google.gson.JsonSyntaxException: com.google.gson.stream.MalformedJsonException: JSON forbids NaN and infinities: Infinity at line 1 column 6 path $
+See https://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json
+|        at Gson.fromJson (Gson.java:1129)
+|        at Gson.fromJson (Gson.java:1004)
+|        at Gson.fromJson (Gson.java:914)
+|        at Gson.fromJson (Gson.java:851)
+|        at (#18:1)
+|  Caused by: com.google.gson.stream.MalformedJsonException: JSON forbids NaN and infinities: Infinity at line 1 column 6 path $
+See https://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json
+|        at JsonReader.syntaxError (JsonReader.java:1945)
+|        at JsonReader.nextDouble (JsonReader.java:1123)
+|        at TypeAdapters$DoubleAdapter.read (TypeAdapters.java:503)
+|        at TypeAdapters$DoubleAdapter.read (TypeAdapters.java:490)
+|        at Gson.fromJson (Gson.java:1103)
+|        ...
+
+jshell> strict.fromJson("NaN", Double.class)
+|  Exception com.google.gson.JsonSyntaxException: com.google.gson.stream.MalformedJsonException: Use JsonReader.setStrictness(Strictness.LENIENT) to accept malformed JSON at line 1 column 1 path $
+See https://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json
+|        at Gson.fromJson (Gson.java:1129)
+|        at Gson.fromJson (Gson.java:1004)
+|        at Gson.fromJson (Gson.java:914)
+|        at Gson.fromJson (Gson.java:851)
+|        at (#19:1)
+|  Caused by: com.google.gson.stream.MalformedJsonException: Use JsonReader.setStrictness(Strictness.LENIENT) to accept malformed JSON at line 1 column 1 path $
+See https://github.com/google/gson/blob/main/Troubleshooting.md#malformed-json
+|        at JsonReader.syntaxError (JsonReader.java:1945)
+|        at JsonReader.checkLenient (JsonReader.java:1730)
+|        at JsonReader.doPeek (JsonReader.java:753)
+|        at JsonReader.peek (JsonReader.java:554)
+|        at Gson.fromJson (Gson.java:1100)
+|        ...
+
+jshell> class P { String name; }
+|  created class P
+
+jshell> gson.fromJson("{\"name\":\"A\",\"name\":\"B\"}", P.class).name
+$21 ==> "B"
+
+jshell> gson.fromJson("[[1,2]]", Map.class)
+$22 ==> {1.0=2.0}
+
+jshell> 
