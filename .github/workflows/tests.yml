@@ -1,7 +1,7 @@
-name: SWENG 581 tests
+name: SWENG 881 tests
 on:
   push:
-    branches: [sweng581-tests]
+    branches: [sweng881-tests]
   pull_request:
 jobs:
   unit-tests:
