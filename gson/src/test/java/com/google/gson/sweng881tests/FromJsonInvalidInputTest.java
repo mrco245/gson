@@ -39,4 +39,4 @@ public class FromJsonInvalidInputTest {
         JsonSyntaxException.class,
         () -> gson.fromJson("{\"name\":\"Ann\",\"age\":2147483648}", Person.class));
   }
-} 
+}

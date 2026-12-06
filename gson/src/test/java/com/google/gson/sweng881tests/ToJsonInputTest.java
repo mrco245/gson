@@ -1,32 +1,26 @@
 package com.google.gson.sweng881tests;
 
 import static org.junit.Assert.assertEquals;
-
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonParser;
-import org.junit.Test;
 import static org.junit.Assert.assertThrows;
 
 import com.google.gson.FieldNamingPolicy;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParser;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.junit.Test;
 
 /**
- * Input domain modeling tests for Gson.toJson(Object), using Base Choice
- * Coverage.
+ * Input domain modeling tests for Gson.toJson(Object), using Base Choice Coverage.
  *
- * <p>
- * Input variables: the object to serialize (src) and the Gson configuration
- * (hidden input). Base
- * choice: non-null POJO, all fields non-null, default Gson configuration, plain
- * values. Each test
+ * <p>Input variables: the object to serialize (src) and the Gson configuration (hidden input). Base
+ * choice: non-null POJO, all fields non-null, default Gson configuration, plain values. Each test
  * changes exactly one characteristic from the base choice.
  *
- * <p>
- * Expected results come from the Javadoc/docs, NOT from observed behavior.
+ * <p>Expected results come from the Javadoc/docs, NOT from observed behavior.
  */
 public class ToJsonInputTest {
 
@@ -80,14 +74,16 @@ public class ToJsonInputTest {
     String json = gson.toJson(new Account("Ann", null, 30, null));
     assertJsonEquals("{\"userName\":\"Ann\",\"nickname\":null,\"age\":30}", json);
   }
+
   // ---- Characteristic: field naming policy
   // ------------------------------------------
 
   @Test
   public void namingPolicyLowerCaseWithUnderscores() {
-    Gson gson = new GsonBuilder()
-        .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-        .create();
+    Gson gson =
+        new GsonBuilder()
+            .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+            .create();
     String json = gson.toJson(new Account("Ann", "annie", 30, null));
     assertJsonEquals("{\"user_name\":\"Ann\",\"nickname\":\"annie\",\"age\":30}", json);
   }
@@ -153,6 +149,6 @@ public class ToJsonInputTest {
 
   @Test
   public void intArray() {
-    assertEquals("[1,2]", new Gson().toJson(new int[] { 1, 2 }));
+    assertEquals("[1,2]", new Gson().toJson(new int[] {1, 2}));
   }
 }

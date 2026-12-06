@@ -14,11 +14,10 @@ import java.io.StringWriter;
 import org.junit.Test;
 
 /**
- * Graph-based tests for the JsonWriter state machine using Edge Coverage.
- * Nodes: EMPTY_DOCUMENT, NONEMPTY_DOCUMENT, EMPTY_ARRAY, NONEMPTY_ARRAY,
- * EMPTY_OBJECT, DANGLING_NAME, NONEMPTY_OBJECT, CLOSED. Edges: writer calls.
- * Expected results come from JSON grammar and the Javadoc, not observed
- * behavior.
+ * Graph-based tests for the JsonWriter state machine using Edge Coverage. Nodes: EMPTY_DOCUMENT,
+ * NONEMPTY_DOCUMENT, EMPTY_ARRAY, NONEMPTY_ARRAY, EMPTY_OBJECT, DANGLING_NAME, NONEMPTY_OBJECT,
+ * CLOSED. Edges: writer calls. Expected results come from JSON grammar and the Javadoc, not
+ * observed behavior.
  */
 @SuppressWarnings("deprecation")
 public class JsonWriterGraphTest {
@@ -43,115 +42,148 @@ public class JsonWriterGraphTest {
 
   @Test
   public void p1_emptyArrayThenClose() throws IOException {
-    assertEquals("[]", write(w -> {
-      w.beginArray();
-      w.endArray();
-      w.close();
-    }));
+    assertEquals(
+        "[]",
+        write(
+            w -> {
+              w.beginArray();
+              w.endArray();
+              w.close();
+            }));
   }
 
   @Test
   public void p2_emptyObject() throws IOException {
-    assertEquals("{}", write(w -> {
-      w.beginObject();
-      w.endObject();
-    }));
+    assertEquals(
+        "{}",
+        write(
+            w -> {
+              w.beginObject();
+              w.endObject();
+            }));
   }
 
   @Test
   public void p3_arrayWithValues() throws IOException {
-    assertEquals("[1,2]", write(w -> {
-      w.beginArray();
-      w.value(1);
-      w.value(2);
-      w.endArray();
-    }));
+    assertEquals(
+        "[1,2]",
+        write(
+            w -> {
+              w.beginArray();
+              w.value(1);
+              w.value(2);
+              w.endArray();
+            }));
   }
 
   @Test
   public void p4_nestedEmptyArrays() throws IOException {
-    assertEquals("[[]]", write(w -> {
-      w.beginArray();
-      w.beginArray();
-      w.endArray();
-      w.endArray();
-    }));
+    assertEquals(
+        "[[]]",
+        write(
+            w -> {
+              w.beginArray();
+              w.beginArray();
+              w.endArray();
+              w.endArray();
+            }));
   }
 
   @Test
   public void p5_arrayValueThenNestedArray() throws IOException {
-    assertEquals("[1,[]]", write(w -> {
-      w.beginArray();
-      w.value(1);
-      w.beginArray();
-      w.endArray();
-      w.endArray();
-    }));
+    assertEquals(
+        "[1,[]]",
+        write(
+            w -> {
+              w.beginArray();
+              w.value(1);
+              w.beginArray();
+              w.endArray();
+              w.endArray();
+            }));
   }
 
   @Test
   public void p6_objectInEmptyArray() throws IOException {
-    assertEquals("[{}]", write(w -> {
-      w.beginArray();
-      w.beginObject();
-      w.endObject();
-      w.endArray();
-    }));
+    assertEquals(
+        "[{}]",
+        write(
+            w -> {
+              w.beginArray();
+              w.beginObject();
+              w.endObject();
+              w.endArray();
+            }));
   }
 
   @Test
   public void p7_objectInNonEmptyArray() throws IOException {
-    assertEquals("[1,{}]", write(w -> {
-      w.beginArray();
-      w.value(1);
-      w.beginObject();
-      w.endObject();
-      w.endArray();
-    }));
+    assertEquals(
+        "[1,{}]",
+        write(
+            w -> {
+              w.beginArray();
+              w.value(1);
+              w.beginObject();
+              w.endObject();
+              w.endArray();
+            }));
   }
 
   @Test
   public void p8_objectWithOneMember() throws IOException {
-    assertEquals("{\"a\":1}", write(w -> {
-      w.beginObject();
-      w.name("a");
-      w.value(1);
-      w.endObject();
-    }));
+    assertEquals(
+        "{\"a\":1}",
+        write(
+            w -> {
+              w.beginObject();
+              w.name("a");
+              w.value(1);
+              w.endObject();
+            }));
   }
 
   @Test
   public void p9_objectWithTwoMembers() throws IOException {
-    assertEquals("{\"a\":1,\"b\":2}", write(w -> {
-      w.beginObject();
-      w.name("a");
-      w.value(1);
-      w.name("b");
-      w.value(2);
-      w.endObject();
-    }));
+    assertEquals(
+        "{\"a\":1,\"b\":2}",
+        write(
+            w -> {
+              w.beginObject();
+              w.name("a");
+              w.value(1);
+              w.name("b");
+              w.value(2);
+              w.endObject();
+            }));
   }
 
   @Test
   public void p10_arrayAsMemberValue() throws IOException {
-    assertEquals("{\"a\":[]}", write(w -> {
-      w.beginObject();
-      w.name("a");
-      w.beginArray();
-      w.endArray();
-      w.endObject();
-    }));
+    assertEquals(
+        "{\"a\":[]}",
+        write(
+            w -> {
+              w.beginObject();
+              w.name("a");
+              w.beginArray();
+              w.endArray();
+              w.endObject();
+            }));
   }
 
   @Test
   public void p11_objectAsMemberValue() throws IOException {
-    assertEquals("{\"a\":{}}", write(w -> {
-      w.beginObject();
-      w.name("a");
-      w.beginObject();
-      w.endObject();
-      w.endObject();
-    }));
+    assertEquals(
+        "{\"a\":{}}",
+        write(
+            w -> {
+              w.beginObject();
+              w.name("a");
+              w.beginObject();
+              w.endObject();
+              w.endObject();
+            }));
   }
 
   // ---- Illegal transitions (edges X1-X12)
@@ -159,10 +191,11 @@ public class JsonWriterGraphTest {
 
   @Test
   public void x1_nameAtEmptyDocument() {
-    assertIllegalState(w -> {
-      w.name("a");
-      w.value(1);
-    });
+    assertIllegalState(
+        w -> {
+          w.name("a");
+          w.value(1);
+        });
   }
 
   @Test
@@ -177,62 +210,69 @@ public class JsonWriterGraphTest {
 
   @Test
   public void x4_nameInEmptyArray() {
-    assertIllegalState(w -> {
-      w.beginArray();
-      w.name("a");
-      w.value(1);
-    });
+    assertIllegalState(
+        w -> {
+          w.beginArray();
+          w.name("a");
+          w.value(1);
+        });
   }
 
   @Test
   public void x5_endObjectInEmptyArray() {
-    assertIllegalState(w -> {
-      w.beginArray();
-      w.endObject();
-    });
+    assertIllegalState(
+        w -> {
+          w.beginArray();
+          w.endObject();
+        });
   }
 
   @Test
   public void x6_valueInEmptyObject() {
-    assertIllegalState(w -> {
-      w.beginObject();
-      w.value(1);
-    });
+    assertIllegalState(
+        w -> {
+          w.beginObject();
+          w.value(1);
+        });
   }
 
   @Test
   public void x7_endArrayInEmptyObject() {
-    assertIllegalState(w -> {
-      w.beginObject();
-      w.endArray();
-    });
+    assertIllegalState(
+        w -> {
+          w.beginObject();
+          w.endArray();
+        });
   }
 
   @Test
   public void x8_nameTwiceInARow() {
-    assertIllegalState(w -> {
-      w.beginObject();
-      w.name("a");
-      w.name("b");
-    });
+    assertIllegalState(
+        w -> {
+          w.beginObject();
+          w.name("a");
+          w.name("b");
+        });
   }
 
   @Test
   public void x9_endObjectWithDanglingName() {
-    assertIllegalState(w -> {
-      w.beginObject();
-      w.name("a");
-      w.endObject();
-    });
+    assertIllegalState(
+        w -> {
+          w.beginObject();
+          w.name("a");
+          w.endObject();
+        });
   }
 
   @Test
   public void x10_secondTopLevelValue() {
-    assertIllegalState(w -> {
-      w.beginArray();
-      w.endArray();
-      w.beginObject();
-    });
+    assertIllegalState(
+        w -> {
+          w.beginArray();
+          w.endArray();
+          w.beginObject();
+        });
   }
 
   @Test
@@ -242,58 +282,76 @@ public class JsonWriterGraphTest {
 
   @Test
   public void x12_writeAfterClose() {
-    assertIllegalState(w -> {
-      w.beginArray();
-      w.endArray();
-      w.close();
-      w.beginArray();
-    });
+    assertIllegalState(
+        w -> {
+          w.beginArray();
+          w.endArray();
+          w.close();
+          w.beginArray();
+        });
   }
 
   @Test
   public void stringEscapingInArray() throws IOException {
-    assertEquals("[\"a\\\"b\\n\"]", write(w -> {
-      w.beginArray();
-      w.value("a\"b\n");
-      w.endArray();
-    }));
+    assertEquals(
+        "[\"a\\\"b\\n\"]",
+        write(
+            w -> {
+              w.beginArray();
+              w.value("a\"b\n");
+              w.endArray();
+            }));
   }
 
   @Test
   public void nullAndBooleanValuesInArray() throws IOException {
-    assertEquals("[null,true]", write(w -> {
-      w.beginArray();
-      w.nullValue();
-      w.value(true);
-      w.endArray();
-    }));
+    assertEquals(
+        "[null,true]",
+        write(
+            w -> {
+              w.beginArray();
+              w.nullValue();
+              w.value(true);
+              w.endArray();
+            }));
   }
 
   @Test
   public void prettyPrintedObject() throws IOException {
-    assertEquals("{\n  \"a\": 1\n}", write(w -> {
-      w.setIndent("  ");
-      w.beginObject();
-      w.name("a");
-      w.value(1);
-      w.endObject();
-    }));
+    assertEquals(
+        "{\n  \"a\": 1\n}",
+        write(
+            w -> {
+              w.setIndent("  ");
+              w.beginObject();
+              w.name("a");
+              w.value(1);
+              w.endObject();
+            }));
   }
 
   @Test
   public void nanRejectedByDefault() {
-    assertThrows(IllegalArgumentException.class, () -> write(w -> {
-      w.beginArray();
-      w.value(Double.NaN);
-    }));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            write(
+                w -> {
+                  w.beginArray();
+                  w.value(Double.NaN);
+                }));
   }
 
   @Test
   public void x13_nullNameThrows() {
-    assertThrows(NullPointerException.class, () -> write(w -> {
-      w.beginObject();
-      w.name(null);
-    }));
+    assertThrows(
+        NullPointerException.class,
+        () ->
+            write(
+                w -> {
+                  w.beginObject();
+                  w.name(null);
+                }));
   }
 
   @Test
@@ -316,7 +374,8 @@ public class JsonWriterGraphTest {
     assertSame(w, w.value((String) null));
     assertSame(w, w.endArray());
     assertSame(w, w.endObject());
-    assertEquals("{\"a\":\"x\",\"b\":true,\"c\":1.5,\"d\":2,\"e\":null,\"f\":[null]}", sw.toString());
+    assertEquals(
+        "{\"a\":\"x\",\"b\":true,\"c\":1.5,\"d\":2,\"e\":null,\"f\":[null]}", sw.toString());
   }
 
   @Test
@@ -344,36 +403,43 @@ public class JsonWriterGraphTest {
 
   @Test
   public void prettyPrintedArray() throws IOException {
-    assertEquals("[\n  1,\n  2\n]", write(w -> {
-      w.setIndent("  ");
-      w.beginArray();
-      w.value(1);
-      w.value(2);
-      w.endArray();
-    }));
+    assertEquals(
+        "[\n  1,\n  2\n]",
+        write(
+            w -> {
+              w.setIndent("  ");
+              w.beginArray();
+              w.value(1);
+              w.value(2);
+              w.endArray();
+            }));
   }
 
   @Test
   public void spaceAfterSeparatorsWithoutNewline() throws IOException {
-    assertEquals("[1, 2]", write(w -> {
-      w.setFormattingStyle(FormattingStyle.COMPACT.withSpaceAfterSeparators(true));
-      w.beginArray();
-      w.value(1);
-      w.value(2);
-      w.endArray();
-    }));
+    assertEquals(
+        "[1, 2]",
+        write(
+            w -> {
+              w.setFormattingStyle(FormattingStyle.COMPACT.withSpaceAfterSeparators(true));
+              w.beginArray();
+              w.value(1);
+              w.value(2);
+              w.endArray();
+            }));
   }
 
   @Test
   public void closeClosesUnderlyingWriter() throws IOException {
-    boolean[] closed = { false };
-    StringWriter sw = new StringWriter() {
-      @Override
-      public void close() throws IOException {
-        closed[0] = true;
-        super.close();
-      }
-    };
+    boolean[] closed = {false};
+    StringWriter sw =
+        new StringWriter() {
+          @Override
+          public void close() throws IOException {
+            closed[0] = true;
+            super.close();
+          }
+        };
     JsonWriter w = new JsonWriter(sw);
     w.beginArray();
     w.endArray();
@@ -383,32 +449,40 @@ public class JsonWriterGraphTest {
 
   @Test
   public void boundaryAndLineSeparatorCharacters() throws IOException {
-    assertEquals("[\"\u0080\"]", write(w -> {
-      w.beginArray();
-      w.value("\u0080");
-      w.endArray();
-    }));
-    assertEquals("[\"\\u2028\\u2029\"]",
-        write(w -> {
-          w.beginArray();
-          w.value("\u2028\u2029");
-          w.endArray();
-        }));
+    assertEquals(
+        "[\"\u0080\"]",
+        write(
+            w -> {
+              w.beginArray();
+              w.value("\u0080");
+              w.endArray();
+            }));
+    assertEquals(
+        "[\"\\u2028\\u2029\"]",
+        write(
+            w -> {
+              w.beginArray();
+              w.value("\u2028\u2029");
+              w.endArray();
+            }));
   }
 
   @Test
   public void otherValueOverloads() throws IOException {
-    assertEquals("[true,null,1.5,3,12.5,{\"k\":1}]", write(w -> {
-      w.beginArray();
-      w.value(Boolean.TRUE);
-      w.value((Boolean) null);
-      w.value(1.5f);
-      w.value(Integer.valueOf(3));
-      w.value(Double.valueOf(12.5));
-      w.jsonValue("{\"k\":1}");
-      w.endArray();
-      w.flush();
-    }));
+    assertEquals(
+        "[true,null,1.5,3,12.5,{\"k\":1}]",
+        write(
+            w -> {
+              w.beginArray();
+              w.value(Boolean.TRUE);
+              w.value((Boolean) null);
+              w.value(1.5f);
+              w.value(Integer.valueOf(3));
+              w.value(Double.valueOf(12.5));
+              w.jsonValue("{\"k\":1}");
+              w.endArray();
+              w.flush();
+            }));
   }
 
   @SuppressWarnings("serial")
@@ -447,41 +521,56 @@ public class JsonWriterGraphTest {
 
   @Test
   public void invalidNumberStringRejected() {
-    assertThrows(IllegalArgumentException.class,
-        () -> write(w -> {
-          w.beginArray();
-          w.value(new BadNumber("abc"));
-        }));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            write(
+                w -> {
+                  w.beginArray();
+                  w.value(new BadNumber("abc"));
+                }));
   }
 
   @Test
   public void numberNanStringRespectsStrictness() throws IOException {
-    assertThrows(IllegalArgumentException.class,
-        () -> write(w -> {
-          w.beginArray();
-          w.value(new BadNumber("NaN"));
-        }));
-    assertEquals("[NaN]", write(w -> {
-      w.setStrictness(Strictness.LENIENT);
-      w.beginArray();
-      w.value(new BadNumber("NaN"));
-      w.endArray();
-    }));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            write(
+                w -> {
+                  w.beginArray();
+                  w.value(new BadNumber("NaN"));
+                }));
+    assertEquals(
+        "[NaN]",
+        write(
+            w -> {
+              w.setStrictness(Strictness.LENIENT);
+              w.beginArray();
+              w.value(new BadNumber("NaN"));
+              w.endArray();
+            }));
   }
 
   @Test
   public void floatNanRespectsStrictness() throws IOException {
-    assertThrows(IllegalArgumentException.class,
-        () -> write(w -> {
-          w.beginArray();
-          w.value(Float.NaN);
-        }));
-    assertEquals("[NaN]", write(w -> {
-      w.setStrictness(Strictness.LENIENT);
-      w.beginArray();
-      w.value(Float.NaN);
-      w.endArray();
-    }));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            write(
+                w -> {
+                  w.beginArray();
+                  w.value(Float.NaN);
+                }));
+    assertEquals(
+        "[NaN]",
+        write(
+            w -> {
+              w.setStrictness(Strictness.LENIENT);
+              w.beginArray();
+              w.value(Float.NaN);
+              w.endArray();
+            }));
   }
 
   @Test
@@ -499,13 +588,14 @@ public class JsonWriterGraphTest {
 
   @Test
   public void flushFlushesUnderlyingWriter() throws IOException {
-    boolean[] flushed = { false };
-    StringWriter sw = new StringWriter() {
-      @Override
-      public void flush() {
-        flushed[0] = true;
-      }
-    };
+    boolean[] flushed = {false};
+    StringWriter sw =
+        new StringWriter() {
+          @Override
+          public void flush() {
+            flushed[0] = true;
+          }
+        };
     JsonWriter w = new JsonWriter(sw);
     w.beginArray();
     w.flush();
@@ -529,12 +619,15 @@ public class JsonWriterGraphTest {
 
   @Test
   public void nullOverloadsAndDeepNesting() throws IOException {
-    assertEquals("[null,null]", write(w -> {
-      w.beginArray();
-      w.value((Number) null);
-      w.jsonValue(null);
-      w.endArray();
-    }));
+    assertEquals(
+        "[null,null]",
+        write(
+            w -> {
+              w.beginArray();
+              w.value((Number) null);
+              w.jsonValue(null);
+              w.endArray();
+            }));
     StringBuilder expected = new StringBuilder();
     for (int i = 0; i < 40; i++) {
       expected.append('[');
@@ -542,13 +635,16 @@ public class JsonWriterGraphTest {
     for (int i = 0; i < 40; i++) {
       expected.append(']');
     }
-    assertEquals(expected.toString(), write(w -> {
-      for (int i = 0; i < 40; i++) {
-        w.beginArray();
-      }
-      for (int i = 0; i < 40; i++) {
-        w.endArray();
-      }
-    }));
+    assertEquals(
+        expected.toString(),
+        write(
+            w -> {
+              for (int i = 0; i < 40; i++) {
+                w.beginArray();
+              }
+              for (int i = 0; i < 40; i++) {
+                w.endArray();
+              }
+            }));
   }
 }
