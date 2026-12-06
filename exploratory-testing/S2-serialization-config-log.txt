@@ -1,0 +1,94 @@
+Session S2: Serialization and configuration tour (toJson, GsonBuilder)
+Date: December 6, 2026
+Tester: Madison R. Cox
+
+jshell> class Node { String name; Node nex
+t; }
+   ...> var n = new Node(); n.name = "a";
+n.next = n;
+   ...> gson.toJson(n)
+|  created class Node
+n ==> Node@5dfcfece
+$25 ==> "a"
+$26 ==> Node@5dfcfece
+$27 ==> "{\"name\":\"a\"}"
+
+jshell> new GsonBuilder().serializeNulls()
+.create().toJson(new P())
+   ...> gson.toJson(new P())
+|  Error:
+|  ';' expected
+|  new GsonBuilder().serializeNulls().create().toJson(new P())
+|                                                             ^
+    new
+jshell> new GsonBuilder().setPrettyPrinting().serializeNulls().create().toJson(Map.of("a
+", Arrays.asList(1, null)))
+$28 ==> "{\n  \"a\": [\n    1,\n    null\n  ]\n}"
+
+jshell> gson.toJson(Map.of(1, "x"))
+   ...> gson.toJson(Map.of(List.of(1), "x"))
+|  Error:
+|  ';' expected
+|  gson.toJson(Map.of(1, "x"))
+|                             ^
+
+jshell> gson.toJson(Double.NaN)
+|  Exception java.lang.IllegalArgumentException: NaN is not a valid double value as per JSON specification. To override this behavior, use GsonBuilder.serializeSpecialFloatingPointValues() method.
+|        at TypeAdapters.checkValidFloatingPoint (TypeAdapters.java:522)
+|        at TypeAdapters.access$000 (TypeAdapters.java:63)
+|        at TypeAdapters$DoubleAdapter.write (TypeAdapters.java:514)
+|        at TypeAdapters$DoubleAdapter.write (TypeAdapters.java:490)
+|        at Gson.toJson (Gson.java:688)
+|        at Gson.toJson (Gson.java:643)
+|        at Gson.toJson (Gson.java:592)
+|        at Gson.toJson (Gson.java:569)
+|        at (#29:1)
+
+jshell> new GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(Double.N
+aN)
+$30 ==> "NaN"
+
+jshell> gson.toJson("<a href='x'>&</a>")
+$31 ==> "\"\\u003ca href\\u003d\\u0027x\\u0027\\u003e\\u0026\\u003c/a\\u003e\""
+
+jshell>
+
+jshell> new GsonBuilder().serializeNulls().create().toJson(new P())
+$32 ==> "{\"name\":null}"
+
+jshell> gson.toJson(new P())
+$33 ==> "{}"
+
+jshell> gson.toJson(Map.of(1, "x"))
+$34 ==> "{\"1\":\"x\"}"
+
+jshell> gson.toJson(Map.of(List.of(1), "x"))
+$35 ==> "{\"[1]\":\"x\"}"
+
+jshell> new GsonBuilder().disableHtmlEscaping().create().toJson("<a href='x'>&</a>")
+$36 ==> "\"<a href='x'>&</a>\""
+
+jshell> new GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.UPPER_CAMEL_CASE).creat
+e().toJson(new P())
+$37 ==> "{}"
+
+a:515)
+|        at Gson$FutureTypeAdapter.write (Gson.java:1274)
+|        at TypeAdapterRuntimeTypeWrapper.write (TypeAdapterRuntimeTypeWrapper.java:77)
+|        at ReflectiveTypeAdapterFactory$2.write (ReflectiveTypeAdapterFactory.java:272)
+
+
+jshell> try { gson.toJson(a); } catch (Throwable t) { System.out.println(t.getClass().ge
+tName()); }
+java.lang.StackOverflowError
+
+
+jshell> var p = new P(); p.name = "Ann";
+   ...> new GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.UPPER_CAMEL_CASE).seria
+lizeNulls().setPrettyPrinting().disableHtmlEscaping().create().toJson(p)
+p ==> P@bd4dc25
+$52 ==> "Ann"
+$53 ==> "{\n  \"Name\": \"Ann\"\n}"'
+
+----- not yet run -----
+Reuse of one Gson instance: gson.toJson(p) twice, compare the outputs.
